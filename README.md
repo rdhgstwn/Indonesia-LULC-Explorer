@@ -1,52 +1,131 @@
-# 🌏 MapBiomas Indonesia LULC Explorer
+# Indonesia LULC Explorer
 
-Aplikasi Google Earth Engine (GEE) untuk memvisualisasikan dan mengekspor data **Land Use / Land Cover (LULC)** Indonesia dari dataset **MapBiomas Indonesia Collection 4** (2000–2025), lengkap dengan statistik luas area dan grafik otomatis per kelas tutupan lahan.
+Aplikasi **Google Earth Engine (GEE)** multi-sumber untuk memvisualisasikan, membandingkan (*split-swipe*), menghitung luas, dan mengekspor peta **Land Use / Land Cover (LULC)** Indonesia dari 4 dataset geospasial publik (resolusi **10m** hingga **30m**, cakupan historis **1990 hingga 2026**).
 
-🔗 **Live App:** *([Mapbiomas Indonesia Lulc Explorer](https://ee-rdhgstwnn18.projects.earthengine.app/view/mapbiomas-indonesia-lulc-explorer))*
+- **Live App:** [Indonesia LULC Explorer (GEE App)](https://ee-rdhgstwnn18.projects.earthengine.app/view/indonesia-lulc-explorer)
+- **Skrip Utama:** [indonesia-lulc-explorer.js](./indonesia-lulc-explorer.js)
+- **Lisensi:** [MIT License](./LICENSE)
 
----
+## Preview Aplikasi
 
-## 📌 Latar Belakang
+| Peta Tunggal & Statistik (MapBiomas Col 5.0 · 2025) | Split-Swipe Compare (MapBiomas 2025 vs Dynamic World 2026) |
+| :---: | :---: |
+| ![Single Map Preview](./docs/preview-single-map.png) | ![Split Compare Preview](./docs/preview-split-compare.png) |
 
-MapBiomas Indonesia menyediakan data time-series tutupan lahan tahunan Indonesia sejak tahun 2000, namun mengaksesnya biasanya membutuhkan script GEE tersendiri. Aplikasi ini menyederhanakan proses tersebut menjadi antarmuka klik-dan-lihat: pilih area, pilih tahun, dan data lengkap dengan statistik luas langsung tersaji.
+## Dataset yang Didukung
 
----
+Satu antarmuka untuk 4 katalog tutupan lahan publik di Google Earth Engine. Daftar tahun, resolusi kalkulasi luas, skala ekspor, legenda, dan warna grafik menyesuaikan otomatis sesuai dataset yang dipilih.
 
-## ✨ Fitur Utama
+| Dataset | Sumber & Sensor | Resolusi | Tahun | Kelas | Asset ID GEE |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **MapBiomas Indonesia Col 5.0** | Landsat (MapBiomas Indonesia) | `30m` | `1990-2025` | `21` (+ Awan) | `projects/mapbiomas-public/assets/indonesia/lulc/collection5/mapbiomas_indonesia_collection5_coverage_v1` |
+| **Google Dynamic World V1** | Sentinel-2 (Google & WRI) | `10m` | `2015-2026` *(NRT)* | `9` | `GOOGLE/DYNAMICWORLD/V1` |
+| **Esri 10m Annual Land Cover** | Sentinel-2 (Impact Observatory) | `10m` | `2017-2025` | `9` | `projects/sat-io/open-datasets/landcover/ESRI_Global-LULC_10m_TS` |
+| **ESA WorldCover** | Sentinel-1 & Sentinel-2 (ESA) | `10m` | `2020-2021` | `11` | `ESA/WorldCover/v100` (2020) & `ESA/WorldCover/v200` (2021) |
 
-- 🗺️ **AOI Fleksibel:** Dukungan Dual-Source AOI melalui pencarian otomatis batas administrasi global (FAO GAUL 2015 tingkat Negara, Provinsi, hingga Kabupaten/Kota), impor Shapefile langsung dari GEE Asset pribadi, serta fitur digitasi manual (gambar poligon/kotak) interaktif di peta.
-- 📅 **Rentang Tahun Lengkap:** data tersedia dari tahun 2000 hingga 2025.
-- 🏷️ **13 Kelas Tutupan Lahan:** Hutan Alam, Mangrove, Perkebunan Kayu, Rawa, Pertanian, Sawit, Sawah, Permukiman, Tambang, Tambak, Tubuh Air, dan lainnya — sesuai skema klasifikasi MapBiomas.
-- 📊 **Statistik & Grafik Otomatis:** luas area (Ha) per kelas, lengkap dengan bar chart dan pie chart.
-- ⬇️ **Ekspor Raster:** ekspor peta LULC ke Google Drive atau GEE Asset, resolusi 30m.
-- 🌐 **Bilingual:** antarmuka Bahasa Inggris & Indonesia.
+> **Catatan tentang data KLHK / Kemenhut:** Peta Penutupan Lahan 23 kelas resmi KLHK/Kemenhut tidak tersedia sebagai *public asset* di Google Earth Engine. Sumber resminya dipublikasikan dalam bentuk vektor/web service melalui [SIGAP Kemenhut](https://sigap.kehutanan.go.id) dan [SIMONTANA](https://simontana.kehutanan.go.id).
 
----
+## Fitur Utama
 
-## 🛠️ Teknologi
+- **Tiga sumber Area of Interest (AOI):**
+  1. Pencarian batas administrasi Indonesia (FAO GAUL 2015: Negara, Provinsi, Kabupaten/Kota) tanpa membedakan huruf besar atau kecil.
+  2. Pemindaian dan pemuatan batas wilayah (`FeatureCollection` / SHP) dari folder GEE Asset pribadi pengguna.
+  3. Digitasi manual poligon atau kotak langsung di peta.
+- **Mode Peta Tunggal & Split-Swipe Compare:**
+  - **Peta Tunggal:** Tampilkan satu dataset dan satu tahun lengkap dengan KPI luas total, tabel kelas terurut beserta persentase (`%`), grafik batang horizontal, dan grafik donat.
+  - **Split-Swipe Compare:** Geser pembatas tengah peta (`ui.SplitPanel` tersinkronisasi) untuk membandingkan **dua tahun pada dataset yang sama** (menghasilkan tabel perubahan luas `Δ Ha` dan grafik perbandingan batang ganda) atau **dua dataset berbeda** (misalnya MapBiomas Col 5.0 2025 vs Google Dynamic World 2026).
+- **Sinkronisasi band MapBiomas otomatis:** Membaca band `classification_YYYY` langsung dari asset MapBiomas Collection 5.0 saat aplikasi dibuka.
+- **Antarmuka dwibahasa & panel fleksibel:** Pilihan Bahasa Indonesia dan Inggris (`ID` / `EN`) dengan cache statistik (pindah bahasa tidak menghitung ulang ke server GEE), ditambah tombol buka/tutup panel kiri dan kanan untuk layar penuh.
+- **Ekspor GeoTIFF resolusi asli (via GEE Code Editor):** Mengekspor raster layer aktif pada skala aslinya (`30m` untuk MapBiomas, `10m` untuk Dynamic World, Esri, dan ESA WorldCover) ke Google Drive atau GEE Asset (`EPSG:4326`).
 
-- **Platform:** Google Earth Engine (GEE App / UI API)
-- **Bahasa:** JavaScript (Earth Engine API)
-- **Sumber Data:** [MapBiomas Indonesia Collection 4](https://plataforma.brasil.mapbiomas.org) — `projects/mapbiomas-public/assets/indonesia/lulc/collection4/mapbiomas_indonesia_collection4_coverage_v2`
+## Cara Menggunakan
 
----
+### 1. Lewat Live App (Visualisasi, Perbandingan & Statistik)
 
-## 🧭 Cara Penggunaan
+Buka tautan Live App di browser (tanpa akun GEE):
 
-1. Gambar AOI menggunakan tool poligon/kotak, muat dari GEE Asset atau pencarian FAO GAUL 2015 tingkat Negara, Provinsi, hingga Kabupaten/Kota.
-2. Pilih tahun (2000–2025).
-3. Klik **PROSES PETA LULC** — peta tutupan lahan, statistik luas, dan grafik akan otomatis muncul.
-4. (Opsional) Atur nama file/folder ekspor, lalu klik **SUBMIT EKSPOR** untuk mengunduh raster ke Drive/Asset.
+1. Tentukan **Area of Interest (AOI)** melalui pencarian wilayah FAO GAUL 2015 atau gambar poligon/kotak di peta.
+2. Pilih mode **Peta Tunggal** atau **Split Bandingkan**.
+3. Pilih **Dataset LULC** dan **Tahun Klasifikasi** (untuk pantauan terbaru 2026, pilih **Google Dynamic World V1**).
+4. Klik **Tampilkan Peta LULC** atau **Tampilkan Perbandingan Split**.
 
----
+### 2. Lewat GEE Code Editor (Untuk Ekspor GeoTIFF & Aset Pribadi)
 
-## 📄 Atribusi Data
+Google Earth Engine membatasi `Export.image.toDrive` dan `Export.image.toAsset` hanya di Code Editor:
 
-Data tutupan lahan bersumber dari **MapBiomas Indonesia** — proyek kolaboratif pemantauan tutupan & perubahan lahan berbasis citra satelit multi-tahun.
+1. Buka [Google Earth Engine Code Editor](https://code.earthengine.google.com/).
+2. Buat skrip baru lalu salin seluruh isi [indonesia-lulc-explorer.js](./indonesia-lulc-explorer.js).
+3. Klik **Run**.
+4. Muat AOI (termasuk opsi folder asset pribadi dengan format `projects/<project-id>/assets`), pilih dataset dan tahun, lalu klik **Tampilkan Peta LULC**.
+5. Atur nama file dan tujuan ekspor (`Google Drive` atau `GEE Asset`), klik **Kirim Antrean Ekspor**, lalu buka tab **Tasks** di sisi kanan Code Editor dan klik **Run**.
 
----
+## Skema Kelas Utama
 
-## 👤 Author
+### MapBiomas Indonesia Collection 5.0 (21 Kelas + Awan)
 
-**Ridho Gustiawan** — GIS / Remote Sensing Analyst
+| Kode | Kelas (Indonesia) | Class (English) | Warna (Hex) |
+| :---: | :--- | :--- | :---: |
+| `3` | Formasi Hutan | Forest Formation | `#1f8d49` |
+| `5` | Mangrove | Mangrove | `#04381d` |
+| `76` | Hutan Rawa Gambut | Peat Swamp Forest | `#2f7360` |
+| `11` | Rawa | Wetland | `#519799` |
+| `12` | Sabana | Savannah | `#d6bc74` |
+| `13` | Tumbuhan Non-Hutan Lainnya | Other Natural Vegetation | `#d89f5c` |
+| `9` | Hutan Tanaman | Forest Plantation | `#7a6c00` |
+| `80` | Kebun Kayu | Timber Plantation | `#7a5900` |
+| `35` | Kelapa Sawit | Oil Palm | `#9065d0` |
+| `40` | Sawah | Rice Paddy | `#f272c2` |
+| `46` | Kopi | Coffee | `#eb7fa5` |
+| `49` | Karet | Rubber | `#b77671` |
+| `64` | Sagu | Sago | `#089767` |
+| `48` | Tanaman Tahunan Lainnya | Perennial Crops | `#e6ccff` |
+| `21` | Pertanian Lainnya | Other Agriculture | `#ffefc3` |
+| `24` | Permukiman | Urban Area | `#d4271e` |
+| `30` | Lubang Tambang | Mining Pit | `#9c0027` |
+| `92` | Permukaan Berbatu | Rocky Surface | `#d98a45` |
+| `25` | Non-Vegetasi Lainnya | Other Non-Vegetation | `#db4d4f` |
+| `31` | Tambak | Aquaculture | `#091077` |
+| `33` | Sungai, Danau, Laut | River, Lake, Ocean | `#2532e4` |
+| `27` | Tidak Teramati (Awan) | Not Observed (Cloud) | `#ffffff` |
+
+### Ringkasan Dataset 10m
+
+- **Google Dynamic World V1 (9 kelas, kode `0-8`):** Tubuh Air, Pepohonan, Padang Rumput, Vegetasi Tergenang, Lahan Pertanian, Semak & Belukar, Lahan Terbangun, Tanah Terbuka, Salju & Es (dihitung dari `mode` komposit tahunan band `label`).
+- **Esri 10m Annual Land Cover (9 kelas, kode `1, 2, 4, 5, 7, 8, 9, 10, 11`):** Tubuh Air, Pepohonan, Vegetasi Tergenang, Lahan Pertanian, Lahan Terbangun, Tanah Terbuka, Salju & Es, Awan, Padang Rumput & Semak.
+- **ESA WorldCover (11 kelas, kode `10-100`):** Tutupan Pohon, Semak Belukar, Padang Rumput, Lahan Pertanian, Lahan Terbangun, Lahan Terbuka, Salju & Es, Badan Air Permanen, Lahan Basah Bervegetasi, Mangrove, Lumut & Lichen.
+
+## Struktur Repositori
+
+```text
+.
+├── indonesia-lulc-explorer.js  # Skrip utama GEE (Multi-Source LULC + Split Compare)
+├── README.md                   # Dokumentasi proyek
+├── LICENSE                     # Lisensi MIT
+├── docs/
+│   ├── preview-single-map.png  # Screenshot mode Peta Tunggal + statistik
+│   ├── preview-split-compare.png # Screenshot mode Split-Swipe Compare
+│   └── gee-gallery-thumbnail.png # Thumbnail untuk GEE Public Apps Gallery
+├── .editorconfig               # Standar format kode
+├── .gitignore                  # Daftar file yang diabaikan Git
+└── .vscode/
+    └── extensions.json         # Rekomendasi ekstensi editor (kompatibel Open VSX)
+```
+
+## Batasan Teknis
+
+- **Kalkulasi pada resolusi 10m:** Dataset Sentinel-2 (`10m`) memiliki kerapatan piksel 9 kali lebih tinggi daripada Landsat (`30m`). Statistik interaktif menggunakan `bestEffort: true` (`maxPixels: 5e6`) agar area kabupaten/tapak dihitung pada resolusi asli sekaligus mencegah *timeout* pada cakupan provinsi luas. Ekspor GeoTIFF tetap selalu berjalan pada resolusi asli (`10m` atau `30m`).
+- **Batas administrasi publik:** Dataset bawaan `FAO/GAUL/2015` belum mencerminkan pemekaran wilayah Indonesia pasca-2015. Gunakan opsi **Aset GEE Saya / Tabel Proyek** di Code Editor jika memerlukan batas administrasi BIG/Kemendagri terbaru.
+- **Bahasa bawaan:** Aplikasi dimulai dalam Bahasa Indonesia (`switchLang('ID')` pada baris terakhir). Ubah ke `switchLang('EN')` jika ingin membuka aplikasi dalam Bahasa Inggris secara bawaan.
+
+## Atribusi Data
+
+- **MapBiomas Indonesia Collection 5.0:** [MapBiomas Indonesia](https://mapbiomas.id) / [MapBiomas Landy](https://landy.mapbiomas.id).
+- **Dynamic World V1:** Google & World Resources Institute ([dynamicworld.app](https://dynamicworld.app)).
+- **Esri 10m Annual Land Cover:** Impact Observatory, Microsoft, dan Esri (via Awesome GEE Community Catalog).
+- **ESA WorldCover:** European Space Agency ([esa-worldcover.org](https://esa-worldcover.org)).
+- **Batas Administrasi Publik:** FAO GAUL 2015.
+
+## Penulis
+
+**Ridho Gustiawan** (GIS & Remote Sensing Analyst)  
 [GitHub](https://github.com/rdhgstwn) · [LinkedIn](https://www.linkedin.com/in/rdhgstwn)

@@ -1,0 +1,34 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor & IDE local state
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Logs & temporary exports
+*.log
+*.tmp
+*.tif
+*.tiff
+*.geojson
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+
+# Environment & credentials
+.env
+.env.*
+credentials.json
+*.pem
+
+# Browser automation temp outputs
+.playwright-mcp/
