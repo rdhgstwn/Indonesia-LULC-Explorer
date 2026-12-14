@@ -1,10 +1,17 @@
 # Indonesia LULC Explorer
 
+<p>
+  <img src="https://img.shields.io/badge/Google_Earth_Engine-4285F4?style=flat&logo=googleearthengine&logoColor=FFFFFF" alt="Google Earth Engine" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=1D1D1F" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/MapBiomas_Col_5.0-047857?style=flat" alt="MapBiomas Col 5.0" />
+  <img src="https://img.shields.io/badge/Dynamic_World_%7C_Esri_%7C_ESA-B45309?style=flat" alt="Dynamic World Esri ESA" />
+  <img src="https://img.shields.io/badge/Bilingual-ID_%2F_EN-1D4ED8?style=flat" alt="Bilingual ID/EN" />
+  <img src="https://img.shields.io/badge/License-MIT-334155?style=flat" alt="MIT License" />
+</p>
+
 Aplikasi **Google Earth Engine (GEE)** multi-sumber untuk memvisualisasikan, membandingkan (*split-swipe*), menghitung luas, dan mengekspor peta **Land Use / Land Cover (LULC)** Indonesia dari 4 dataset geospasial publik (resolusi **10m** hingga **30m**, cakupan historis **1990 hingga 2026**).
 
-- **Live App:** [Indonesia LULC Explorer (GEE App)](https://ee-rdhgstwnn18.projects.earthengine.app/view/indonesia-lulc-explorer)
-- **Skrip Utama:** [indonesia-lulc-explorer.js](./indonesia-lulc-explorer.js)
-- **Lisensi:** [MIT License](./LICENSE)
+**[Buka Live GEE App](https://ee-rdhgstwnn18.projects.earthengine.app/view/indonesia-lulc-explorer)** · **[Portfolio (rdhgstwn.vercel.app)](https://rdhgstwn.vercel.app)** · **[Skrip Utama](./indonesia-lulc-explorer.js)**
 
 ## Preview Aplikasi
 
@@ -27,9 +34,9 @@ Satu antarmuka untuk 4 katalog tutupan lahan publik di Google Earth Engine. Daft
 
 ## Fitur Utama
 
-- **Tiga sumber Area of Interest (AOI):**
-  1. Pencarian batas administrasi Indonesia (FAO GAUL 2015: Negara, Provinsi, Kabupaten/Kota) tanpa membedakan huruf besar atau kecil.
-  2. Pemindaian dan pemuatan batas wilayah (`FeatureCollection` / SHP) dari folder GEE Asset pribadi pengguna.
+- **Multi-sumber Area of Interest (AOI):**
+  1. Pencarian batas administrasi khusus Indonesia yang tidak peka huruf besar/kecil melalui **FAO GAUL 2025** (`FAO/GAUL/2025/level0..2`), **geoBoundaries v6.0.0** (`WM/geoLab/geoBoundaries/600/ADM0..ADM2`, mencakup 38 provinsi & kabupaten/kota pemekaran terbaru), dan **FAO GAUL 2015** (cadangan kompatibilitas).
+  2. Pemindaian dan pemuatan batas wilayah (`FeatureCollection` / SHP) dari folder GEE Asset pribadi pengguna (seperti batas resmi BIG / Kemendagri).
   3. Digitasi manual poligon atau kotak langsung di peta.
 - **Mode Peta Tunggal & Split-Swipe Compare:**
   - **Peta Tunggal:** Tampilkan satu dataset dan satu tahun lengkap dengan KPI luas total, tabel kelas terurut beserta persentase (`%`), grafik batang horizontal, dan grafik donat.
@@ -44,7 +51,7 @@ Satu antarmuka untuk 4 katalog tutupan lahan publik di Google Earth Engine. Daft
 
 Buka tautan Live App di browser (tanpa akun GEE):
 
-1. Tentukan **Area of Interest (AOI)** melalui pencarian wilayah FAO GAUL 2015 atau gambar poligon/kotak di peta.
+1. Tentukan **Area of Interest (AOI)** melalui pencarian wilayah **FAO GAUL 2025** / **geoBoundaries v6.0.0** atau gambar poligon/kotak di peta.
 2. Pilih mode **Peta Tunggal** atau **Split Bandingkan**.
 3. Pilih **Dataset LULC** dan **Tahun Klasifikasi** (untuk pantauan terbaru 2026, pilih **Google Dynamic World V1**).
 4. Klik **Tampilkan Peta LULC** atau **Tampilkan Perbandingan Split**.
@@ -114,7 +121,7 @@ Google Earth Engine membatasi `Export.image.toDrive` dan `Export.image.toAsset` 
 ## Batasan Teknis
 
 - **Kalkulasi pada resolusi 10m:** Dataset Sentinel-2 (`10m`) memiliki kerapatan piksel 9 kali lebih tinggi daripada Landsat (`30m`). Statistik interaktif menggunakan `bestEffort: true` (`maxPixels: 5e6`) agar area kabupaten/tapak dihitung pada resolusi asli sekaligus mencegah *timeout* pada cakupan provinsi luas. Ekspor GeoTIFF tetap selalu berjalan pada resolusi asli (`10m` atau `30m`).
-- **Batas administrasi publik:** Dataset bawaan `FAO/GAUL/2015` belum mencerminkan pemekaran wilayah Indonesia pasca-2015. Gunakan opsi **Aset GEE Saya / Tabel Proyek** di Code Editor jika memerlukan batas administrasi BIG/Kemendagri terbaru.
+- **Batas administrasi publik:** Gunakan **FAO GAUL 2025** atau **geoBoundaries v6.0.0** untuk cakupan provinsi dan kabupaten/kota terbaru Indonesia, atau unggah batas resmi BIG/Kemendagri melalui **Aset GEE Saya / Tabel Proyek** di Code Editor.
 - **Bahasa bawaan:** Aplikasi dimulai dalam Bahasa Indonesia (`switchLang('ID')` pada baris terakhir). Ubah ke `switchLang('EN')` jika ingin membuka aplikasi dalam Bahasa Inggris secara bawaan.
 
 ## Atribusi Data
@@ -123,9 +130,9 @@ Google Earth Engine membatasi `Export.image.toDrive` dan `Export.image.toAsset` 
 - **Dynamic World V1:** Google & World Resources Institute ([dynamicworld.app](https://dynamicworld.app)).
 - **Esri 10m Annual Land Cover:** Impact Observatory, Microsoft, dan Esri (via Awesome GEE Community Catalog).
 - **ESA WorldCover:** European Space Agency ([esa-worldcover.org](https://esa-worldcover.org)).
-- **Batas Administrasi Publik:** FAO GAUL 2015.
+- **Batas Administrasi Publik:** FAO GAUL (`2025` & `2015`) dan William & Mary geoLab geoBoundaries (`v6.0.0`).
 
 ## Penulis
 
 **Ridho Gustiawan** (GIS & Remote Sensing Analyst)  
-[GitHub](https://github.com/rdhgstwn) · [LinkedIn](https://www.linkedin.com/in/rdhgstwn)
+[Portfolio](https://rdhgstwn.vercel.app) · [GitHub](https://github.com/rdhgstwn) · [LinkedIn](https://www.linkedin.com/in/rdhgstwn)

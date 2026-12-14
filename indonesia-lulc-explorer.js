@@ -189,44 +189,48 @@ var DATASETS = {
   }
 };
 
-// 3. DESIGN THEME TOKENS (MODERN CARTOGRAPHIC LIGHT)
+// 3. DESIGN THEME TOKENS (GRAPHITE PRO + DEEP PINE GIS — 1:1 SUITE SYSTEM)
 // ----------------------------------------------------------------------------
 var THEME = {
   font: 'sans-serif',
-  bgSidebar: '#F8FAFC',
+  bgSidebar: '#F5F5F7',
   bgCard: '#FFFFFF',
-  bgInset: '#F1F5F9',
-  border: '#E2E8F0',
-  borderStrong: '#CBD5E1',
-  inkPrimary: '#0F172A',
-  inkSecondary: '#475569',
-  inkMuted: '#64748B',
-  accent: '#059669',
+  bgInset: '#F5F5F7',
+  headerBg: '#1D1D1F',
+  border: '#E5E5EA',
+  borderStrong: '#D2D2D7',
+  inkPrimary: '#1D1D1F',
+  inkSecondary: '#515154',
+  inkMuted: '#6E6E73',
+  textInverse: '#FFFFFF',
+  accent: '#047857',
   accentDark: '#065F46',
   accentSoft: '#ECFDF5',
+  accentPill: '#DCFCE7',
   accentBorder: '#A7F3D0',
-  danger: '#BE123C',
+  accentLink: '#34D399',
+  danger: '#B91C1C',
   dangerSoft: '#FEF2F2',
   dangerBorder: '#FECACA',
   infoBg: '#EFF6FF',
   infoBorder: '#BFDBFE',
-  infoInk: '#1E40AF',
+  infoInk: '#1D4ED8',
   warnBg: '#FFFBEB',
   warnBorder: '#FDE68A',
   warnInk: '#92400E',
-  aoiStroke: '#F59E0B',
-  aoiFill: '#F59E0B14',
-  compareLeftBar: '#64748B',
-  compareRightBar: '#059669'
+  aoiStroke: '#DC2626',
+  aoiFill: '#DC262614',
+  compareLeftBar: '#515154',
+  compareRightBar: '#047857'
 };
 
 // 4. APPLICATION STATE
 // ----------------------------------------------------------------------------
 var STATE = {
-  lang: 'ID',
+  lang: 'EN',
   viewMode: 'single',          // 'single' | 'compare'
-  aoiMode: 'public',           // 'public' | 'asset'
-  adminLevel: 'level1',        // 'level1' | 'level2' | 'level0'
+  aoiMode: 'gaul25',           // 'gaul25' | 'geobnd' | 'gaul15' | 'asset'
+  adminLevel: 'level2',        // 'level1' | 'level2' | 'level0'
   leftVisible: true,
   rightVisible: true,
   datasetLeft: 'mapbiomas_c5',
@@ -253,7 +257,9 @@ var TXT = {
     authorPrefix: 'Author:',
     secAoi: 'Area of Interest (AOI)',
     lblAoiSource: 'Boundary Source',
-    optPublic: 'Public Admin Boundary (FAO GAUL 2015)',
+    optGaul25: 'FAO GAUL 2025 (Latest UN/FAO)',
+    optGeoBnd: 'geoBoundaries v6.0.0 (Open Global)',
+    optGaul15: 'FAO GAUL 2015 (Legacy)',
     optAsset: 'My GEE Asset / Project Table',
     lblAdminLevel: 'Administrative Level (Indonesia)',
     optLevel1: 'Province (Level 1)',
@@ -320,7 +326,7 @@ var TXT = {
     statusNeedRegion: 'Enter a region name before searching.',
     statusSearching: 'Searching Indonesia boundary: ',
     statusNotFound: 'No matching Indonesia boundary found for: ',
-    statusLoadedGaul: 'AOI loaded (GAUL 2015): ',
+    statusLoadedGaul: 'AOI loaded: ',
     statusNeedFolder: 'Enter your GEE project or asset folder path first.',
     statusScanning: 'Scanning asset folder: ',
     statusNoAssets: 'No vector/table assets found. Check path format: projects/<id>/assets',
@@ -353,7 +359,9 @@ var TXT = {
     authorPrefix: 'Penulis:',
     secAoi: 'Area Kajian (AOI)',
     lblAoiSource: 'Sumber Batas Wilayah',
-    optPublic: 'Batas Admin Publik (FAO GAUL 2015)',
+    optGaul25: 'FAO GAUL 2025 (Terbaru UN/FAO)',
+    optGeoBnd: 'geoBoundaries v6.0.0 (Global Terbuka)',
+    optGaul15: 'FAO GAUL 2015 (Lama)',
     optAsset: 'Aset GEE Saya / Tabel Proyek',
     lblAdminLevel: 'Tingkat Administrasi (Indonesia)',
     optLevel1: 'Provinsi (Level 1)',
@@ -420,7 +428,7 @@ var TXT = {
     statusNeedRegion: 'Masukkan nama wilayah sebelum mencari.',
     statusSearching: 'Mencari batas wilayah Indonesia: ',
     statusNotFound: 'Wilayah Indonesia tidak ditemukan untuk: ',
-    statusLoadedGaul: 'AOI dimuat (GAUL 2015): ',
+    statusLoadedGaul: 'AOI dimuat: ',
     statusNeedFolder: 'Masukkan path proyek atau folder aset GEE terlebih dahulu.',
     statusScanning: 'Memindai folder aset: ',
     statusNoAssets: 'Tidak ditemukan aset vektor/tabel. Cek format: projects/<id>/assets',
@@ -521,20 +529,45 @@ function makeCard(widgets) {
   });
 }
 
-function makeSectionTitle(key) {
-  return registerI18n(key, 'label', ui.Label(t(key), {
+function makeSectionTitle(key, stepNum) {
+  var titleLbl = registerI18n(key, 'label', ui.Label(t(key), {
     fontFamily: THEME.font,
     fontSize: '12px',
     fontWeight: 'bold',
     color: THEME.inkPrimary,
-    margin: '0 0 8px 0',
+    margin: '1px 0 0 0',
+    backgroundColor: '#00000000'
+  }));
+  if (!stepNum) {
+    titleLbl.style().set({
+      margin: '0 0 8px 0',
+      padding: '0 0 6px 0',
+      borderWidth: '0px 0px 1px 0px',
+      borderStyle: 'solid',
+      borderColor: THEME.border,
+      stretch: 'horizontal'
+    });
+    return titleLbl;
+  }
+  var pill = ui.Label(String(stepNum), {
+    fontFamily: THEME.font,
+    fontSize: '10px',
+    fontWeight: 'bold',
+    color: THEME.accentDark,
+    backgroundColor: THEME.accentPill,
+    padding: '2px 7px',
+    borderRadius: '10px',
+    margin: '1px 7px 0 0'
+  });
+  return ui.Panel([pill, titleLbl], ui.Panel.Layout.flow('horizontal'), {
+    margin: '0 0 6px 0',
     padding: '0 0 6px 0',
     borderWidth: '0px 0px 1px 0px',
     borderStyle: 'solid',
-    borderColor: THEME.bgInset,
+    borderColor: THEME.border,
     stretch: 'horizontal',
     backgroundColor: '#00000000'
-  }));
+  });
 }
 
 function makeFieldLabel(key) {
@@ -950,34 +983,41 @@ function updateToolbarLabels() {
   });
 }
 
-// 9. LEFT SIDEBAR — HEADER & WORKFLOW CARDS
+// 9. LEFT SIDEBAR — GRAPHITE PRO BRAND HEADER & WORKFLOW CARDS
 // ----------------------------------------------------------------------------
+var brandHeader = ui.Panel({
+  layout: ui.Panel.Layout.flow('vertical'),
+  style: {
+    backgroundColor: THEME.headerBg,
+    borderRadius: '8px',
+    padding: '13px 14px',
+    margin: '0 0 10px 0',
+    stretch: 'horizontal'
+  }
+});
+
 var lblAppTitle = registerI18n('appTitle', 'label', ui.Label(t('appTitle'), {
   fontFamily: THEME.font,
-  fontSize: '16px',
+  fontSize: '14px',
   fontWeight: 'bold',
-  color: THEME.inkPrimary,
+  color: THEME.textInverse,
   margin: '0 0 2px 0',
   backgroundColor: '#00000000'
 }));
 
 var lblAppSub = registerI18n('appSub', 'label', ui.Label(t('appSub'), {
   fontFamily: THEME.font,
-  fontSize: '11px',
-  fontWeight: 'bold',
-  color: THEME.accentDark,
-  backgroundColor: THEME.accentSoft,
-  border: '1px solid ' + THEME.accentBorder,
-  borderRadius: '4px',
-  padding: '2px 6px',
-  margin: '2px 0 6px 0'
+  fontSize: '10.5px',
+  color: '#D2D2D7',
+  margin: '0 0 6px 0',
+  backgroundColor: '#00000000'
 }));
 
 var authorBar = makeRow([
   registerI18n('authorPrefix', 'label', ui.Label(t('authorPrefix'), {
     fontFamily: THEME.font,
     fontSize: '10px',
-    color: THEME.inkMuted,
+    color: '#A1A1A6',
     margin: '0 4px 0 0',
     backgroundColor: '#00000000'
   })),
@@ -985,18 +1025,32 @@ var authorBar = makeRow([
     fontFamily: THEME.font,
     fontSize: '10px',
     fontWeight: 'bold',
-    color: THEME.accent,
+    color: THEME.accentLink,
+    textDecoration: 'underline',
+    margin: '0 8px 0 0',
+    backgroundColor: '#00000000'
+  }, 'https://rdhgstwn.vercel.app'),
+  ui.Label('GitHub', {
+    fontFamily: THEME.font,
+    fontSize: '10px',
+    color: '#D2D2D7',
+    textDecoration: 'underline',
     margin: '0',
     backgroundColor: '#00000000'
-  }, 'https://github.com/rdhgstwn')
+  }, 'https://github.com/rdhgstwn/Indonesia-LULC-Explorer')
 ], { margin: '0' });
 
-leftPanel.add(makeCard([lblAppTitle, lblAppSub, authorBar]));
+brandHeader.add(lblAppTitle);
+brandHeader.add(lblAppSub);
+brandHeader.add(authorBar);
+leftPanel.add(brandHeader);
 
 // --- CARD 1: AREA OF INTEREST (AOI) ---
 var selAoiMode = ui.Select({
   items: [
-    { label: t('optPublic'), value: 'public' },
+    { label: t('optGaul25'), value: 'gaul25' },
+    { label: t('optGeoBnd'), value: 'geobnd' },
+    { label: t('optGaul15'), value: 'gaul15' },
     { label: t('optAsset'), value: 'asset' }
   ],
   value: STATE.aoiMode,
@@ -1031,7 +1085,7 @@ selAdminLevel.onChange(function(val) {
   }
 });
 
-var inpAdminName = makeTextbox('phAdmin', 'Jawa Barat');
+var inpAdminName = makeTextbox('phAdmin', 'Kota Bogor');
 var btnSearchAdmin = makeButton('btnSearchAdmin', searchAndLoadAdminROI, 'secondary');
 
 var panelPublicAoi = ui.Panel({
@@ -1080,8 +1134,9 @@ var panelAssetAoi = ui.Panel({
 selAoiMode.onChange(function(mode) {
   if (!mode) { return; }
   STATE.aoiMode = mode;
-  panelPublicAoi.style().set('shown', mode === 'public');
-  panelAssetAoi.style().set('shown', mode !== 'public');
+  var isAsset = (mode === 'asset');
+  panelPublicAoi.style().set('shown', !isAsset);
+  panelAssetAoi.style().set('shown', isAsset);
 });
 
 var btnPoly = makeButton('btnPoly', drawPolygon, 'default');
@@ -1091,7 +1146,7 @@ btnRect.style().set('margin', '2px 0 2px 3px');
 var btnClear = makeButton('btnClear', clearGeometry, 'danger');
 
 leftPanel.add(makeCard([
-  makeSectionTitle('secAoi'),
+  makeSectionTitle('secAoi', 1),
   makeFieldLabel('lblAoiSource'),
   selAoiMode,
   panelPublicAoi,
@@ -1314,7 +1369,7 @@ function setViewMode(mode) {
 }
 
 leftPanel.add(makeCard([
-  makeSectionTitle('secDataset'),
+  makeSectionTitle('secDataset', 2),
   makeFieldLabel('lblViewMode'),
   makeRow([btnModeSingle, btnModeCompare]),
   lblDatasetLeftTitle,
@@ -1332,11 +1387,27 @@ var lblExportTitle = ui.Label(t('secExport'), {
   fontSize: '12px',
   fontWeight: 'bold',
   color: THEME.inkPrimary,
-  margin: '0 0 8px 0',
+  margin: '1px 0 0 0',
+  backgroundColor: '#00000000'
+});
+var exportTitleRow = ui.Panel([
+  ui.Label('3', {
+    fontFamily: THEME.font,
+    fontSize: '10px',
+    fontWeight: 'bold',
+    color: THEME.accentDark,
+    backgroundColor: THEME.accentPill,
+    padding: '2px 7px',
+    borderRadius: '10px',
+    margin: '1px 7px 0 0'
+  }),
+  lblExportTitle
+], ui.Panel.Layout.flow('horizontal'), {
+  margin: '0 0 6px 0',
   padding: '0 0 6px 0',
   borderWidth: '0px 0px 1px 0px',
   borderStyle: 'solid',
-  borderColor: THEME.bgInset,
+  borderColor: THEME.border,
   stretch: 'horizontal',
   backgroundColor: '#00000000'
 });
@@ -1369,7 +1440,7 @@ var inpExportFolder = makeTextbox('phExportFolder', 'GEE_Exports');
 var btnExport = makeButton('btnExport', submitExportTask, 'secondary');
 
 leftPanel.add(makeCard([
-  lblExportTitle,
+  exportTitleRow,
   lblExportNote,
   makeFieldLabel('lblDest'),
   selExportDest,
@@ -1533,7 +1604,9 @@ function switchLang(lang) {
   });
 
   resetSelect(selAoiMode, [
-    { label: t('optPublic'), value: 'public' },
+    { label: t('optGaul25'), value: 'gaul25' },
+    { label: t('optGeoBnd'), value: 'geobnd' },
+    { label: t('optGaul15'), value: 'gaul15' },
     { label: t('optAsset'), value: 'asset' }
   ], STATE.aoiMode);
 
@@ -1634,40 +1707,75 @@ function searchAndLoadAdminROI() {
     return;
   }
 
+  var src = STATE.aoiMode || 'gaul25';
   var level = STATE.adminLevel;
-  var assetPath = 'FAO/GAUL/2015/level1';
-  var propName = 'ADM1_NAME';
-  if (level === 'level2') {
-    assetPath = 'FAO/GAUL/2015/level2';
-    propName = 'ADM2_NAME';
-  } else if (level === 'level0') {
-    assetPath = 'FAO/GAUL/2015/level0';
-    propName = 'ADM0_NAME';
-  }
+  var queryLower = rawQuery.toLowerCase();
+  var srcLabel = '';
+  var filtered = null;
 
   setStatus('statusSearching', '"' + rawQuery + '"...', 'loading');
 
-  var fc = ee.FeatureCollection(assetPath);
-  if (level !== 'level0') {
-    fc = fc.filter(ee.Filter.eq('ADM0_NAME', 'Indonesia'));
+  if (src === 'gaul25') {
+    srcLabel = 'FAO GAUL 2025';
+    var gNum = level === 'level2' ? '2' : (level === 'level0' ? '0' : '1');
+    var gPath = 'FAO/GAUL/2025/level' + gNum;
+    var gLowerProp = 'gaul' + gNum + '_name';
+    var gUpperProp = 'GAUL' + gNum + '_NAME';
+    var gFc = ee.FeatureCollection(gPath);
+    if (level !== 'level0') {
+      gFc = gFc.filter(ee.Filter.or(
+        ee.Filter.eq('iso3_code', 'IDN'),
+        ee.Filter.eq('ISO3_CODE', 'IDN'),
+        ee.Filter.eq('gaul0_name', 'Indonesia'),
+        ee.Filter.eq('GAUL0_NAME', 'Indonesia')
+      ));
+    }
+    filtered = gFc.map(function(feat) {
+      var val = ee.Algorithms.If(feat.propertyNames().contains(gLowerProp), feat.get(gLowerProp), feat.get(gUpperProp));
+      return feat.set('_norm_name', ee.String(ee.Algorithms.If(val, val, '')).toLowerCase());
+    }).filter(ee.Filter.stringContains('_norm_name', queryLower));
+  } else if (src === 'geobnd') {
+    srcLabel = 'geoBoundaries v6.0.0';
+    var admTag = level === 'level2' ? 'ADM2' : (level === 'level0' ? 'ADM0' : 'ADM1');
+    var gbFc = ee.FeatureCollection('WM/geoLab/geoBoundaries/600/' + admTag)
+      .filter(ee.Filter.eq('shapeGroup', 'IDN'));
+    filtered = gbFc
+      .filter(ee.Filter.notNull(['shapeName']))
+      .map(function(feat) {
+        return feat.set('_norm_name', ee.String(feat.get('shapeName')).toLowerCase());
+      })
+      .filter(ee.Filter.stringContains('_norm_name', queryLower));
+  } else {
+    srcLabel = 'FAO GAUL 2015';
+    var assetPath = 'FAO/GAUL/2015/level1';
+    var propName = 'ADM1_NAME';
+    if (level === 'level2') {
+      assetPath = 'FAO/GAUL/2015/level2';
+      propName = 'ADM2_NAME';
+    } else if (level === 'level0') {
+      assetPath = 'FAO/GAUL/2015/level0';
+      propName = 'ADM0_NAME';
+    }
+    var fc = ee.FeatureCollection(assetPath);
+    if (level !== 'level0') {
+      fc = fc.filter(ee.Filter.eq('ADM0_NAME', 'Indonesia'));
+    }
+    filtered = fc
+      .filter(ee.Filter.notNull([propName]))
+      .map(function(feat) {
+        return feat.set('_norm_name', ee.String(feat.get(propName)).toLowerCase());
+      })
+      .filter(ee.Filter.stringContains('_norm_name', queryLower));
   }
-
-  var queryLower = rawQuery.toLowerCase();
-  var filtered = fc
-    .filter(ee.Filter.notNull([propName]))
-    .map(function(feat) {
-      return feat.set('_norm_name', ee.String(feat.get(propName)).toLowerCase());
-    })
-    .filter(ee.Filter.stringContains('_norm_name', queryLower));
 
   filtered.size().evaluate(function(sz, err) {
     if (err || !sz) {
-      setStatus('statusNotFound', '"' + rawQuery + '"', 'error');
+      setStatus('statusNotFound', '"' + rawQuery + '" (' + srcLabel + ')', 'error');
       return;
     }
 
-    setRoi(filtered, 'AOI [GAUL 2015]: ' + rawQuery);
-    setStatus('statusLoadedGaul', rawQuery + ' (' + sz + ' ' + t('featuresUnit') + ').', 'success');
+    setRoi(filtered, 'AOI [' + srcLabel + ']: ' + rawQuery);
+    setStatus('statusLoadedGaul', rawQuery + ' · ' + srcLabel + ' (' + sz + ' ' + t('featuresUnit') + ').', 'success');
   });
 }
 
