@@ -11,7 +11,7 @@
 
 Multi-source **Google Earth Engine (GEE)** application to visualize, split-swipe compare, quantify area statistics, and export **Indonesia Land Use / Land Cover (LULC)** maps from **4 public geospatial datasets (`10 m` and `30 m`, `1990–2026`)**.
 
-**[Open Live GEE App](https://ee-rdhgstwnn18.projects.earthengine.app/view/indonesia-lulc-explorer)** · **[Portfolio (rdhgstwn.vercel.app)](https://rdhgstwn.vercel.app)** · **[Main Script](./indonesia-lulc-explorer.js)**
+**[Open Live GEE App](https://ee-rdhgstwnn18.projects.earthengine.app/view/indonesia-lulc-explorer)** · **[Portfolio (rdhgstwn.my.id)](https://rdhgstwn.my.id)** · **[Main Script](./indonesia-lulc-explorer.js)**
 
 ## Application Preview
 
@@ -138,4 +138,4 @@ Indonesia-LULC-Explorer/
 - **Esri 10m Annual Land Cover:** Impact Observatory, Microsoft & Esri (via Awesome GEE Community Catalog)
 - **ESA WorldCover:** European Space Agency ([esa-worldcover.org](https://esa-worldcover.org))
 - **Administrative Boundaries:** FAO GAUL (`2025` & `2015`) & William & Mary geoLab geoBoundaries (`v6.0.0`)
-- **Source Code:** Licensed under the [MIT License](./LICENSE) — built by **Ridho Gustiawan** ([Portfolio](https://rdhgstwn.vercel.app) · [GitHub](https://github.com/rdhgstwn) · [LinkedIn](https://www.linkedin.com/in/rdhgstwn)).
+- **Source Code:** Licensed under the [MIT License](./LICENSE) — built by **Ridho Gustiawan** ([Portfolio](https://rdhgstwn.my.id) · [GitHub](https://github.com/rdhgstwn) · [LinkedIn](https://www.linkedin.com/in/rdhgstwn)).

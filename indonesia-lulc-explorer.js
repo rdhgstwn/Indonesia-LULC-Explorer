@@ -1029,7 +1029,7 @@ var authorBar = makeRow([
     textDecoration: 'underline',
     margin: '0 8px 0 0',
     backgroundColor: '#00000000'
-  }, 'https://rdhgstwn.vercel.app'),
+  }, 'https://rdhgstwn.my.id'),
   ui.Label('GitHub', {
     fontFamily: THEME.font,
     fontSize: '10px',
